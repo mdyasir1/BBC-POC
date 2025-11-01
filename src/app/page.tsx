@@ -1,66 +1,84 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { NewsItem } from "@/types";
+
+
+
+export default function HomePage() {
+  const [featured, setFeatured] = useState<NewsItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const res = await fetch("/api/HomePageData"); 
+        const data = await res.json();
+        setFeatured(data.featured);
+      } catch (error) {
+        console.error("Error fetching homepage data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadData();
+  }, []);
+
+  if (loading) return <p className="text-center my-5">Loading...</p>;
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="bbc-home">
+      
+      <section className="bbc-featured container">
+        <div className="row g-3">
+          <div className="col-lg-6 col-12">
+            {featured?.[0] && (
+              <article className="bbc-featured-main">
+                <Image
+                  src={featured[0].image}
+                  alt={featured[0].title}
+                  width={800}
+                  height={450}
+                  className="bbc-featured-img"
+                  loading="lazy"
+                  unoptimized
+                />
+                <div className="bbc-featured-body">
+                  <p className="bbc-category">{featured[0].category}</p>
+                  <h3 className="bbc-featured-title">{featured[0].title}</h3>
+                  <p className="bbc-summary">{featured[0].summary}</p>
+                </div>
+              </article>
+            )}
+          </div>
+
+          <div className="col-lg-6 col-12">
+            <div className="row g-3">
+              {featured?.slice(1).map((item) => (
+                <div key={item.id} className="col-md-6 col-12">
+                  <article className="bbc-featured-card h-100">
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      width={400}
+                      height={250}
+                      className="bbc-featured-img"
+                      loading="lazy"
+                      unoptimized
+                    />
+                    <div className="bbc-featured-body">
+                      <p className="bbc-category">{item.category}</p>
+                      <h6 className="bbc-featured-subtitle">{item.title}</h6>
+                    </div>
+                  </article>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
